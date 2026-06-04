@@ -1,0 +1,7 @@
+id_pago,email,nombre,curso,importe,moneda,estado,fecha
+PAY-001,ana@gmail.com,Ana Ruiz,Excel Avanzado,120000,COP,completed,2026-05-20 10:00:00+00
+PAY-003,marta@gmail.com,Marta Diaz,Marketing Digital,80000,COP,refunded,2026-05-20 12:00:00+00
+PAY-004,,Carlos Perez,SQL,60000,COP,completed,2026-05-20 13:00:00+00
+PAY-005,ana.lopez@gmail.com,Ana Lopez,Power BI,90000,COP,completed,2026-05-20 14:00:00+00
+PAY-006,diego@gmail.com,Diego Mora,Java,75000,COP,completed,2026-05-20 15:00:00+00
+PAY-007,juan@gmail.com,Juan Rios,Excel Avanzado,120000,COP,completed,2026-05-20 17:00:00+00

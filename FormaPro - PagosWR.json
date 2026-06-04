@@ -1,0 +1,462 @@
+{
+  "name": "FormaPro - PagosWR",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "pago",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        -880
+      ],
+      "id": "f91be0cd-5b7d-45e9-9d0b-558486dfea79",
+      "name": "Recibir pago POST",
+      "webhookId": "1cd6d07d-243e-435b-b542-5fd850b77fef"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \n  \"ok\": true \n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        224,
+        -784
+      ],
+      "id": "cfe72c0b-3884-4f2f-96b4-89a7bc05fc74",
+      "name": "Responder ok:true inmediato"
+    },
+    {
+      "parameters": {
+        "jsCode": "const r = $input.first().json.body;\n\nconst norm = (v) => String(v ?? '').trim();\n\nreturn [{\n  json: {\n    id_pago : norm(r.id_pago).toUpperCase(),\n    email   : norm(r.email).toLowerCase(),\n    nombre  : norm(r.nombre).replace(/\\s+/g, ' '),\n    curso   : norm(r.curso),\n    importe : parseFloat(norm(r.importe).replace(',', '.')),\n    moneda  : norm(r.moneda).toUpperCase(),\n    estado  : norm(r.estado).toLowerCase(),\n    fecha   : r.fecha\n                ? new Date(r.fecha).toISOString()\n                : new Date().toISOString(),\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        -976
+      ],
+      "id": "6d88dbd0-79b8-41a9-879d-7b59977078b1",
+      "name": "Normalizar datos sucios"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "a2c8aa26-ccba-41c9-81b8-907c92f59233",
+              "leftValue": "={{ $json.estado }}",
+              "rightValue": "completed",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "85c1bd5c-438d-4609-94d9-4fbc8ea812c3",
+              "leftValue": "={{ $json.estado }}",
+              "rightValue": "refunded",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        448,
+        -976
+      ],
+      "id": "165655b0-bf3b-47ea-a7ab-720d1348a95a",
+      "name": "Filtrar failed y otros inválidos"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "pagos",
+        "limit": 1,
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id_pago",
+              "condition": "eq",
+              "keyValue": "={{ $json.id_pago }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        672,
+        -992
+      ],
+      "id": "355ff961-5e32-4b8e-974d-9374f2d04367",
+      "name": "Buscar id_pago en Supabase",
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "Xy4KqsujhsDcdyOy",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "6632dc6f-56eb-4cfb-a674-ff1b0072e24e",
+              "leftValue": "={{ $('Filtrar failed y otros inválidos').first().json.estado }}",
+              "rightValue": "completed",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1120,
+        -976
+      ],
+      "id": "3f364005-1921-4a1c-9c0d-1fbd53d16a39",
+      "name": "¿completed o refunded?"
+    },
+    {
+      "parameters": {
+        "tableId": "pagos",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "id_pago",
+              "fieldValue": "={{ $json.id_pago }}"
+            },
+            {
+              "fieldId": "email",
+              "fieldValue": "={{ $json.email }}"
+            },
+            {
+              "fieldId": "nombre",
+              "fieldValue": "={{ $json.nombre }}"
+            },
+            {
+              "fieldId": "curso",
+              "fieldValue": "={{ $json.curso }}"
+            },
+            {
+              "fieldId": "importe",
+              "fieldValue": "={{ $json.importe }}"
+            },
+            {
+              "fieldId": "moneda",
+              "fieldValue": "={{ $json.moneda }}"
+            },
+            {
+              "fieldId": "estado",
+              "fieldValue": "={{ $json.estado }}"
+            },
+            {
+              "fieldId": "fecha",
+              "fieldValue": "={{ $json.fecha }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1344,
+        -1072
+      ],
+      "id": "3e3c5064-a2c7-44f4-ba1e-04b927ee4ef3",
+      "name": "Insertar pago nuevo",
+      "credentials": {
+        "supabaseApi": {
+          "id": "Xy4KqsujhsDcdyOy",
+          "name": "Supabase account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "pagos",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id_pago",
+              "condition": "eq",
+              "keyValue": "={{ $('Combinar pago + resultado SELECT').first().json.id_pago }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "estado",
+              "fieldValue": "refunded"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1344,
+        -880
+      ],
+      "id": "8a1b4014-351f-432d-b8fe-adc8333bff15",
+      "name": "Marcar pago como refunded",
+      "credentials": {
+        "supabaseApi": {
+          "id": "Xy4KqsujhsDcdyOy",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "5dab796e-1eca-4bb0-b87f-528d81ba21be",
+              "leftValue": "={{ $('Combinar pago + resultado SELECT').first().json.email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1584,
+        -1088
+      ],
+      "id": "44e610d9-cc4d-4097-b496-f56f626e2a2a",
+      "name": "¿Tiene email válido?"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Combinar pago + resultado SELECT').first().json.email }}",
+        "subject": "=Bienvenido/a a {{ $('Combinar pago + resultado SELECT').first().json.curso }}",
+        "message": "=<div style=\"font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;\">   <h1 style=\"color: #2563eb;\">¡Bienvenido/a, {{ $('Combinar pago + resultado SELECT').first().json.nombre }}!</h1>   <p>Tu inscripción ha sido confirmada con éxito.</p>   <table style=\"width:100%; background:#f3f4f6; padding:16px; border-radius:8px;\">     <tr><td><strong>Curso:</strong></td><td>{{ $('Combinar pago + resultado SELECT').first().json.curso }}</td></tr>     <tr><td><strong>Importe:</strong></td><td>{{ $('Combinar pago + resultado SELECT').first().json.importe }} {{ $('Combinar pago + resultado SELECT').first().json.moneda }}</td></tr>     <tr><td><strong>Estado:</strong></td><td>Confirmado</td></tr>   </table>   <p style=\"margin-top:20px;\">Accede a tu curso en el campus virtual.</p>   <p>¡Mucho éxito!</p> </div>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1792,
+        -1104
+      ],
+      "id": "d63e32e2-d5be-42d1-a8d7-a9c0b3825a88",
+      "name": "Email bienvenida HTML",
+      "webhookId": "a3867dbe-9057-43e7-bcb4-88ddf1f6a981",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "bPDdcikuY4QmE6zE",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "Flujo FormaPro — Procesador de pagos\n1. Recibe webhook y responde inmediato\n2. Normaliza datos sucios\n3. Filtra estados inválidos\n4. Verifica idempotencia con SELECT\n5. INSERT o UPDATE según caso\n6. Email de bienvenida si tiene email",
+        "height": 208,
+        "width": 320
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        16,
+        -1216
+      ],
+      "id": "14e58314-4dea-4640-ae36-957794178830",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "jsCode": "const pagoOriginal = $('Filtrar failed y otros inválidos').first().json;\nconst supabaseResult = $('Buscar id_pago en Supabase').all();\n\nreturn [{\n  json: {\n    ...pagoOriginal,\n    ya_existe: supabaseResult.length > 0 && supabaseResult[0].json.id_pago !== undefined\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        -976
+      ],
+      "id": "c34b52ee-da4c-4274-97ab-184d840d2270",
+      "name": "Combinar pago + resultado SELECT"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Recibir pago POST": {
+      "main": [
+        [
+          {
+            "node": "Responder ok:true inmediato",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Normalizar datos sucios",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder ok:true inmediato": {
+      "main": [
+        []
+      ]
+    },
+    "Normalizar datos sucios": {
+      "main": [
+        [
+          {
+            "node": "Filtrar failed y otros inválidos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtrar failed y otros inválidos": {
+      "main": [
+        [
+          {
+            "node": "Buscar id_pago en Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar id_pago en Supabase": {
+      "main": [
+        [
+          {
+            "node": "Combinar pago + resultado SELECT",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿completed o refunded?": {
+      "main": [
+        [
+          {
+            "node": "Insertar pago nuevo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Marcar pago como refunded",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insertar pago nuevo": {
+      "main": [
+        [
+          {
+            "node": "¿Tiene email válido?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar pago como refunded": {
+      "main": [
+        []
+      ]
+    },
+    "¿Tiene email válido?": {
+      "main": [
+        [
+          {
+            "node": "Email bienvenida HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combinar pago + resultado SELECT": {
+      "main": [
+        [
+          {
+            "node": "¿completed o refunded?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "9ec7771b-107f-43af-8d2c-3549dd0ffcf8",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1261f5d086f487afbada4a487335708a91778af770e7502746ae4ab1b8a75630"
+  },
+  "id": "lCWPXEYZs3hYHSGJ",
+  "tags": []
+}
